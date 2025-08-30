@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Games I Finished — Played by Tzoor Briga</title>
+  <meta name="description" content="A gallery of completed games played by Tzoor Briga."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Games I Finished</h1>
+      <p class="subtitle">Played by <strong>Tzoor Briga</strong></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Made with ❤️. Covers are property of their respective owners and used here for display purposes.
+    </p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+  // Render tiles
+  const grid = document.getElementById('grid');
+
+  // Accessible checkmark SVG once
+  const checkSVG = `
+    <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 16.2l-3.5-3.5-1.4 1.4L9 19 20.3 7.7l-1.4-1.4z"></path>
+    </svg>`;
+
+  function createFallback(title) {
+    // Creates a simple fallback "cover" with the title initials
+    const initials = title
+      .replace(/[^A-Za-z0-9 ]/g, '')
+      .split(' ')
+      .map(w => w[0] || '')
+      .join('')
+      .slice(0, 4)
+      .toUpperCase();
+    const svg = encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 900'>
+        <defs>
+          <linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>
+            <stop offset='0%' stop-color='#111'/>
+            <stop offset='100%' stop-color='#444'/>
+          </linearGradient>
+        </defs>
+        <rect width='600' height='900' fill='url(#g)'/>
+        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'
+              font-family='Inter, system-ui, sans-serif' font-size='140' fill='white' opacity='0.9'>${initials}</text>
+      </svg>`
+    );
+    return `data:image/svg+xml;charset=utf-8,${svg}`;
+  }
+
+  function tile(game) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-label', game.title + ' — completed');
+
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = game.title + ' cover';
+    img.src = game.imageUrl || createFallback(game.title);
+    img.onerror = () => { img.src = createFallback(game.title); };
+
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    overlay.innerHTML = checkSVG;
+
+    const name = document.createElement('h3');
+    name.textContent = game.title;
+
+    card.appendChild(img);
+    card.appendChild(overlay);
+    card.appendChild(name);
+
+    if (game.link) {
+      const a = document.createElement('a');
+      a.href = game.link;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "stretched";
+      a.setAttribute('aria-label', 'Open official page for ' + game.title);
+      card.appendChild(a);
+    }
+
+    return card;
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    (window.GAMES || []).forEach(g => grid.appendChild(tile(g)));
+  });
+  </script>
+</body>
+</html>
